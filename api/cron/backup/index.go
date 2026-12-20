@@ -51,6 +51,10 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	if hour < 0 || hour > 23 { hour = 3 }
 
 	now := time.Now().UTC()
+	// Limpiar sesiones expiradas en cada ejecución del cron,
+	// independientemente de si el backup está habilitado o no.
+	_ = db.DeleteExpiredSessions(ctx, conn)
+
 	if enabledInt == 0 {
 		httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "skipped": "disabled"})
 		return

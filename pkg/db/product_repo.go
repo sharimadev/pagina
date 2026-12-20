@@ -2,16 +2,24 @@ package db
 
 import (
 	"context"
-	"crypto/rand"
 	"database/sql"
 	"errors"
-	"fmt"
 	"strings"
 	"time"
-	"unicode"
 )
 
 var ErrNotFound = errors.New("producto no encontrado")
+var ErrDuplicateSKU = errors.New("ya existe un producto con ese SKU")
+
+// isDuplicateSKU detecta la violación de UNIQUE en la columna sku.
+// SQLite retorna: "UNIQUE constraint failed: products.sku"
+func isDuplicateSKU(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := strings.ToLower(err.Error())
+	return strings.Contains(msg, "unique constraint failed") && strings.Contains(msg, "products.sku")
+}
 
 type Product struct {
 	ID              int64  `json:"id"`
@@ -48,61 +56,8 @@ type ProductInput struct {
 	Published       bool   `json:"published"`
 }
 
-func normalizeSKU(v string) string {
-	v = strings.TrimSpace(strings.ToUpper(v))
-	var b strings.Builder
-	lastDash := false
-	for _, r := range v {
-		if unicode.IsLetter(r) || unicode.IsDigit(r) {
-			b.WriteRune(r)
-			lastDash = false
-			continue
-		}
-		if !lastDash && b.Len() > 0 {
-			b.WriteByte('-')
-			lastDash = true
-		}
-	}
-	out := strings.Trim(b.String(), "-")
-	if len(out) > 64 { out = strings.Trim(out[:64], "-") }
-	return out
-}
-
-func skuPart(v string, n int) string {
-	v = strings.TrimSpace(strings.ToUpper(v))
-	var b strings.Builder
-	for _, r := range v {
-		if unicode.IsLetter(r) || unicode.IsDigit(r) {
-			b.WriteRune(r)
-		}
-		if b.Len() >= n { break }
-	}
-	return b.String()
-}
-
-func randomSuffix(n int) string {
-	const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-	buf := make([]byte, n)
-	if _, err := rand.Read(buf); err != nil {
-		return fmt.Sprintf("%d", time.Now().UnixNano()%100000)
-	}
-	for i := range buf { buf[i] = chars[int(buf[i])%len(chars)] }
-	return string(buf)
-}
-
-func autoSKU(in ProductInput) string {
-	cat := skuPart(in.Category, 3)
-	sub := skuPart(in.Subcategory, 3)
-	if cat == "" { cat = "PRD" }
-	base := cat
-	if sub != "" { base += "-" + sub }
-	name := skuPart(in.Name, 4)
-	if name != "" { base += "-" + name }
-	return normalizeSKU(base + "-" + randomSuffix(4))
-}
-
 func (in ProductInput) Validate() error {
-	in.SKU = normalizeSKU(in.SKU)
+	in.SKU = NormalizeSKU(in.SKU)
 	switch {
 	case len(in.SKU) > 64:
 		return errors.New("sku demasiado largo")
@@ -175,8 +130,8 @@ func GetProduct(ctx context.Context, conn *sql.DB, id int64) (Product, error) {
 }
 
 func CreateProduct(ctx context.Context, conn *sql.DB, in ProductInput) (Product, error) {
-	in.SKU = normalizeSKU(in.SKU)
-	if in.SKU == "" { in.SKU = autoSKU(in) }
+	in.SKU = NormalizeSKU(in.SKU)
+	if in.SKU == "" { in.SKU = AutoSKU(in) }
 	if err := in.Validate(); err != nil {
 		return Product{}, err
 	}
@@ -189,6 +144,9 @@ func CreateProduct(ctx context.Context, conn *sql.DB, in ProductInput) (Product,
 		boolToInt(in.Published), now, now,
 	)
 	if err != nil {
+		if isDuplicateSKU(err) {
+			return Product{}, ErrDuplicateSKU
+		}
 		return Product{}, err
 	}
 	id, err := res.LastInsertId()
@@ -199,8 +157,8 @@ func CreateProduct(ctx context.Context, conn *sql.DB, in ProductInput) (Product,
 }
 
 func UpdateProduct(ctx context.Context, conn *sql.DB, id int64, in ProductInput) (Product, error) {
-	in.SKU = normalizeSKU(in.SKU)
-	if in.SKU == "" { in.SKU = autoSKU(in) }
+	in.SKU = NormalizeSKU(in.SKU)
+	if in.SKU == "" { in.SKU = AutoSKU(in) }
 	if err := in.Validate(); err != nil {
 		return Product{}, err
 	}
@@ -214,6 +172,9 @@ func UpdateProduct(ctx context.Context, conn *sql.DB, id int64, in ProductInput)
 		boolToInt(in.Published), now, id,
 	)
 	if err != nil {
+		if isDuplicateSKU(err) {
+			return Product{}, ErrDuplicateSKU
+		}
 		return Product{}, err
 	}
 	n, err := res.RowsAffected()

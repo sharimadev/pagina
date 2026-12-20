@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/sharimadev/inventario/pkg/app"
@@ -45,8 +46,12 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := httpx.Timeout(r)
 		defer cancel()
 		item, err := db.CreateProduct(ctx, conn, in)
+		if errors.Is(err, db.ErrDuplicateSKU) {
+			httpx.Error(w, http.StatusConflict, err.Error())
+			return
+		}
 		if err != nil {
-			httpx.Error(w, http.StatusBadRequest, "no se pudo crear el producto")
+			httpx.Error(w, http.StatusBadRequest, err.Error())
 			return
 		}
 		httpx.JSON(w, http.StatusCreated, item)

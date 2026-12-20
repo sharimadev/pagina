@@ -201,12 +201,11 @@ func replaceProducts(ctx context.Context, conn *sql.DB, items []db.ProductInput)
 	for i, in := range items {
 		in.SKU = strings.TrimSpace(in.SKU)
 		if in.SKU == "" {
-			// let repo logic be simple here by calling helper-like generation via CreateProduct? no tx.
-			in.SKU = autoSKUInput(in)
+			in.SKU = db.AutoSKU(in)
 		}
-		in.SKU = normalizeSKU(in.SKU)
+		in.SKU = db.NormalizeSKU(in.SKU)
 		if in.SKU == "" {
-			in.SKU = autoSKUInput(in)
+			in.SKU = db.AutoSKU(in)
 		}
 		base := in.SKU
 		for {
@@ -215,7 +214,7 @@ func replaceProducts(ctx context.Context, conn *sql.DB, items []db.ProductInput)
 				break
 			} else {
 				seen[in.SKU] = n + 1
-				in.SKU = normalizeSKU(base + "-" + strconv.Itoa(n+1))
+				in.SKU = db.NormalizeSKU(base + "-" + strconv.Itoa(n+1))
 			}
 		}
 		if err := in.Validate(); err != nil {
@@ -228,46 +227,6 @@ func replaceProducts(ctx context.Context, conn *sql.DB, items []db.ProductInput)
 		}
 	}
 	return tx.Commit()
-}
-
-// local helpers duplicated lightly to avoid exporting internals.
-func normalizeSKU(v string) string {
-	v = strings.TrimSpace(strings.ToUpper(v))
-	var b strings.Builder
-	lastDash := false
-	for _, r := range v {
-		if (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
-			b.WriteRune(r)
-			lastDash = false
-		} else if !lastDash && b.Len() > 0 {
-			b.WriteByte('-')
-			lastDash = true
-		}
-	}
-	out := strings.Trim(b.String(), "-")
-	if len(out) > 64 { out = strings.Trim(out[:64], "-") }
-	return out
-}
-func skuPart(v string, n int) string {
-	v = strings.TrimSpace(strings.ToUpper(v))
-	var b strings.Builder
-	for _, r := range v {
-		if (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
-			b.WriteRune(r)
-		}
-		if b.Len() >= n { break }
-	}
-	return b.String()
-}
-func autoSKUInput(in db.ProductInput) string {
-	cat := skuPart(in.Category, 3)
-	sub := skuPart(in.Subcategory, 3)
-	if cat == "" { cat = "PRD" }
-	base := cat
-	if sub != "" { base += "-" + sub }
-	name := skuPart(in.Name, 4)
-	if name != "" { base += "-" + name }
-	return normalizeSKU(base + "-" + strconv.FormatInt(time.Now().UnixNano()%10000, 10))
 }
 
 func readConfig(ctx context.Context, conn *sql.DB) (keep int, day string, hour int, enabled bool) {

@@ -59,8 +59,12 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 			httpx.Error(w, http.StatusNotFound, "producto no encontrado")
 			return
 		}
+		if errors.Is(err, db.ErrDuplicateSKU) {
+			httpx.Error(w, http.StatusConflict, err.Error())
+			return
+		}
 		if err != nil {
-			httpx.Error(w, http.StatusBadRequest, "no se pudo actualizar el producto")
+			httpx.Error(w, http.StatusBadRequest, err.Error())
 			return
 		}
 		httpx.JSON(w, http.StatusOK, item)
