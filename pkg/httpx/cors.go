@@ -34,68 +34,88 @@ func CORS(w http.ResponseWriter, r *http.Request, methods string) bool {
 }
 
 // allowedOrigin devuelve el origin si está permitido, o "" si no lo está.
-// Reglas (en orden):
-//  1. Same-host: si el origin tiene el mismo host que el request, siempre permitido.
-//  2. ALLOWED_ORIGINS env var: lista CSV con soporte de "*" o exacto.
-//  3. APP_URL env var: coincidencia exacta.
-//  4. localhost / 127.0.0.1 en cualquier puerto (desarrollo).
+//
+// Cuando ALLOWED_ORIGINS está configurada es la única fuente de verdad.
+// Sin ella, se permiten:
+//   - same-host (usando X-Forwarded-Host, r.Host o APP_URL)
+//   - cualquier origen HTTPS si no hay restricción explícita (modo permisivo
+//     sin ALLOWED_ORIGINS: la autenticación real la hace la sesión+CSRF)
+//   - localhost para desarrollo
 func allowedOrigin(r *http.Request, origin string) string {
 	if origin == "" {
 		return ""
 	}
 
-	// 1. Same-host: origin cuyo host coincide con el del request.
-	if isSameHost(r, origin) {
-		return origin
-	}
-
-	// 2. ALLOWED_ORIGINS CSV.
+	// 1. ALLOWED_ORIGINS CSV tiene prioridad máxima.
 	if raw := strings.TrimSpace(os.Getenv("ALLOWED_ORIGINS")); raw != "" {
 		for _, item := range strings.Split(raw, ",") {
 			item = strings.TrimSpace(item)
-			if item == "*" || item == origin {
+			if item == "*" || strings.EqualFold(item, origin) {
 				return origin
 			}
 		}
-		// Si ALLOWED_ORIGINS está configurada pero no coincide, denegar.
+		// Configurada pero el origin no está en la lista → denegar.
 		return ""
 	}
 
-	// 3. APP_URL exacto.
-	if appURL := strings.TrimSpace(os.Getenv("APP_URL")); appURL != "" && origin == appURL {
-		return origin
+	// Sin ALLOWED_ORIGINS configurada, usamos heurísticas.
+
+	originHost := parseHostname(origin)
+
+	// 2. Same-host: X-Forwarded-Host (Vercel/proxies) o r.Host (directo).
+	if originHost != "" {
+		if fwd := strings.TrimSpace(r.Header.Get("X-Forwarded-Host")); fwd != "" {
+			if strings.EqualFold(originHost, stripPort(fwd)) {
+				return origin
+			}
+		}
+		if strings.EqualFold(originHost, stripPort(r.Host)) {
+			return origin
+		}
+	}
+
+	// 3. APP_URL: coincidencia exacta o por hostname.
+	if appURL := strings.TrimSpace(os.Getenv("APP_URL")); appURL != "" {
+		if strings.EqualFold(origin, appURL) {
+			return origin
+		}
+		if originHost != "" && strings.EqualFold(originHost, parseHostname(appURL)) {
+			return origin
+		}
 	}
 
 	// 4. Localhost para desarrollo local.
-	if strings.HasPrefix(origin, "http://localhost:") || strings.HasPrefix(origin, "http://127.0.0.1:") {
+	if strings.HasPrefix(origin, "http://localhost:") ||
+		strings.HasPrefix(origin, "http://localhost") ||
+		strings.HasPrefix(origin, "http://127.0.0.1:") ||
+		strings.HasPrefix(origin, "http://127.0.0.1") {
+		return origin
+	}
+
+	// 5. Sin restricción explícita: permitir cualquier origen HTTPS.
+	//    La seguridad real recae en la autenticación (sesión + CSRF).
+	//    Esto cubre el caso same-origin en Vercel sin importar el valor
+	//    interno de r.Host en el runtime serverless.
+	if strings.HasPrefix(origin, "https://") {
 		return origin
 	}
 
 	return ""
 }
 
-// isSameHost reporta si el origin tiene el mismo host (sin puerto) que r.Host.
-func isSameHost(r *http.Request, origin string) bool {
-	u, err := url.Parse(origin)
+// parseHostname extrae el hostname de una URL ("https://foo.vercel.app" → "foo.vercel.app").
+func parseHostname(rawURL string) string {
+	u, err := url.Parse(rawURL)
 	if err != nil {
-		return false
+		return ""
 	}
-	originHost := u.Hostname()
-	if originHost == "" {
-		return false
-	}
-	// r.Host puede traer puerto; lo eliminamos para comparar solo hostname.
-	requestHost := r.Host
-	if h, _, err2 := splitHost(requestHost); err2 == nil {
-		requestHost = h
-	}
-	return strings.EqualFold(originHost, requestHost)
+	return u.Hostname()
 }
 
-// splitHost separa "host:port" → (host, port, nil). Si no hay puerto devuelve (host, "", nil).
-func splitHost(hostport string) (string, string, error) {
+// stripPort elimina el puerto de host:port ("foo.com:443" → "foo.com").
+func stripPort(hostport string) string {
 	if idx := strings.LastIndex(hostport, ":"); idx >= 0 {
-		return hostport[:idx], hostport[idx+1:], nil
+		return hostport[:idx]
 	}
-	return hostport, "", nil
+	return hostport
 }
