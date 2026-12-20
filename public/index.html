@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Vitrina Sharima: repuestos y productos disponibles.">
+  <meta name="robots" content="index,follow">
+  <title>Sharima catálogo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M7 7l1 12h8l1-12"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      </div>
+      <div>
+        <p class="eyebrow">Sharima</p>
+        <h1>Catálogo</h1>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="themeBtn" class="btn btn-ghost" type="button" aria-label="Cambiar tema">Tema</button>
+      <a class="btn btn-ghost" href="/admin/">Inventario</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel hero">
+      <p class="hero-kicker">Vitrina</p>
+      <h2>Busca fácil, toca y mira.</h2>
+      <p class="muted">Productos y repuestos disponibles. Toca una categoría para ver opciones.</p>
+      <div class="search-row">
+        <label class="field grow">
+          <span>Buscar</span>
+          <input id="q" type="search" placeholder="Nombre, código o CDI" autocomplete="off">
+        </label>
+        <button id="clearBtn" class="btn btn-big" type="button">Limpiar</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Menú</p>
+          <h2>Categorías</h2>
+        </div>
+        <button id="allCatsBtn" class="btn btn-big active" type="button">Todas <span id="allCount" class="count">0</span></button>
+      </div>
+      <div id="categoryList" class="touch-grid" aria-label="Categorías"></div>
+      <div id="subWrap" class="subwrap" hidden>
+        <p class="eyebrow">Subcategorías</p>
+        <div id="subList" class="touch-grid touch-grid-sub"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Productos</p>
+          <h2 id="resultTitle">Todo</h2>
+        </div>
+        <p id="resultCount" class="muted">0 productos</p>
+      </div>
+      <div id="grid" class="catalog-grid" aria-live="polite"></div>
+      <p id="empty" class="empty" hidden>No hay productos para mostrar.</p>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
