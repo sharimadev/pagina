@@ -45,6 +45,9 @@ const el = {
   backupEnabled: document.getElementById('backupEnabled'),
   categoryOptions: document.getElementById('categoryOptions'),
   subOptions: document.getElementById('subOptions'),
+  clearOfferBtn: document.getElementById('clearOfferBtn'),
+  offerActiveLabel: document.getElementById('offerActiveLabel'),
+  submitBtn: document.querySelector('#form button[type="submit"]'),
 };
 
 const fields = {
@@ -55,6 +58,7 @@ const fields = {
   category: document.getElementById('category'),
   subcategory: document.getElementById('subcategory'),
   price: document.getElementById('price'),
+  offerPrice: document.getElementById('offer_price'),
   stock: document.getElementById('stock'),
   unit: document.getElementById('unit'),
   published: document.getElementById('published'),
@@ -97,6 +101,7 @@ async function api(path, options) {
   if (!res.ok) {
     const err = new Error((data && data.error) || 'No se pudo completar');
     err.status = res.status;
+    err.data = data;
     if (res.status === 401 && !path.startsWith('/api/auth/')) {
       state.csrf = '';
       showLogin('Tu sesión se cerró. Entra otra vez.', 'error');
@@ -154,7 +159,7 @@ function renderList() {
     const low = stock <= 2 ? ' · Bajo' : '';
     return `
     <button type="button" class="list-item ${state.editingId === item.id ? 'active' : ''}" data-id="${item.id}">
-      <div class="row"><strong>${esc(item.name)}</strong><span class="muted small">${money(item.price_cents)}</span></div>
+      <div class="row"><strong>${esc(item.name)}</strong><span class="muted small">${item.offer_price_cents != null ? money(item.offer_price_cents) + ' <s>' + money(item.price_cents) + '</s>' : money(item.price_cents)}</span></div>
       <div class="row"><span class="muted small">${esc(item.category || 'Sin categoría')} / ${esc(item.subcategory || 'General')}</span><span class="muted small">${item.published ? 'Visible' : 'Oculto'}</span></div>
       <div class="row"><span class="muted small">${esc(item.sku || '-')} ${item.cdi_identity ? '· CDI ' + esc(item.cdi_identity) : ''}</span><span class="muted small">Stock: ${stock}${low}</span></div>
     </button>`;
@@ -182,6 +187,8 @@ function fillForm(item) {
   fields.category.value = item ? item.category : '';
   fields.subcategory.value = item ? item.subcategory : '';
   fields.price.value = item ? item.price_cents : 0;
+  fields.offerPrice.value = (item && item.offer_price_cents != null) ? item.offer_price_cents : '';
+  updateOfferUI();
   fields.stock.value = item ? item.stock : 0;
   fields.unit.value = item ? item.unit : 'unidad';
   fields.published.value = item && item.published ? '1' : '0';
@@ -205,6 +212,12 @@ function setPublishedUI(isOn) {
   fields.published.value = isOn ? '1' : '0';
 }
 
+function updateOfferUI() {
+  const hasOffer = fields.offerPrice.value.trim() !== '';
+  el.offerActiveLabel.hidden = !hasOffer;
+  el.clearOfferBtn.hidden = !hasOffer;
+}
+
 function readForm() {
   const payload = {
     sku: fields.sku.value.trim(),
@@ -214,7 +227,7 @@ function readForm() {
     subcategory: fields.subcategory.value.trim(),
     description: fields.description.value.trim(),
     price_cents: Math.max(0, Math.round(Number(fields.price.value || 0))),
-    offer_price_cents: null,
+    offer_price_cents: fields.offerPrice.value.trim() !== '' ? Math.max(0, Math.round(Number(fields.offerPrice.value))) : null,
     stock: Math.max(0, Math.round(Number(fields.stock.value || 0))),
     unit: fields.unit.value.trim() || 'unidad',
     image_key: fields.imageKey.value.trim(),
@@ -256,7 +269,25 @@ async function uploadImage(file) {
   return data;
 }
 
+// setBusy deshabilita el botón Guardar y muestra un texto alternativo mientras
+// una operación asíncrona está en curso, evitando envíos dobles.
+function setBusy(busy, label) {
+  if (!el.submitBtn) return;
+  el.submitBtn.disabled = busy;
+  el.submitBtn.textContent = busy ? (label || 'Guardando…') : 'Guardar';
+}
+
+function renderSkeletonList(n = 5) {
+  el.list.innerHTML = Array.from({ length: n }, () =>
+    `<div class="list-item skeleton-item" aria-hidden="true">
+      <div class="skel skel-line" style="width:60%"></div>
+      <div class="skel skel-line" style="width:40%"></div>
+    </div>`
+  ).join('');
+}
+
 async function loadProducts() {
+  renderSkeletonList();
   const items = await api('/api/productos');
   state.items = Array.isArray(items) ? items : [];
   renderStats();
@@ -266,12 +297,14 @@ async function loadProducts() {
 
 async function saveProduct(e) {
   e.preventDefault();
-  setStatus('Guardando...', '');
+  setBusy(true, state.imageFile ? 'Subiendo foto…' : 'Guardando…');
+  setStatus('', '');
   try {
     if (state.imageFile) {
       const up = await uploadImage(state.imageFile);
       fields.imageKey.value = up.key || '';
       fields.imageUrl.value = up.url || '';
+      setBusy(true, 'Guardando…');
     }
     const payload = readForm();
     if (!payload.name) throw new Error('Escribe el nombre');
@@ -291,13 +324,16 @@ async function saveProduct(e) {
     fillForm(current || null);
   } catch (err) {
     setStatus(err.message || 'No se pudo guardar', 'error');
+  } finally {
+    setBusy(false);
   }
 }
 
 async function removeProduct() {
   if (!state.editingId) return;
   if (!window.confirm('¿Eliminar este producto?')) return;
-  setStatus('Eliminando...', '');
+  setBusy(true, 'Eliminando…');
+  setStatus('', '');
   try {
     await api(`/api/producto_id?id=${state.editingId}`, { method: 'DELETE' });
     state.editingId = null;
@@ -306,6 +342,8 @@ async function removeProduct() {
     setStatus('Producto eliminado.', 'ok');
   } catch (err) {
     setStatus(err.message || 'No se pudo eliminar', 'error');
+  } finally {
+    setBusy(false);
   }
 }
 
@@ -464,6 +502,8 @@ function bind() {
   });
   fields.category.addEventListener('input', () => { refreshDatalists(); if (!state.editingId && !fields.sku.value.trim()) { /* keep empty, generated on save */ } });
   fields.subcategory.addEventListener('input', () => { /* no-op, keeps UX simple */ });
+  fields.offerPrice.addEventListener('input', updateOfferUI);
+  if (el.clearOfferBtn) el.clearOfferBtn.addEventListener('click', () => { fields.offerPrice.value = ''; updateOfferUI(); });
   el.catSummary.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-cat]');
     if (btn) showCategoryDetail(btn.dataset.cat);
@@ -511,14 +551,25 @@ function showApp() {
   el.loginStatus.className = 'status';
 }
 
+// --- Splash ---
+const splashEl = document.getElementById('splash');
+let splashDone = false;
+
+function hideSplash() {
+  if (splashDone || !splashEl) return;
+  splashDone = true;
+  splashEl.classList.add('hiding');
+  splashEl.addEventListener('transitionend', () => splashEl.classList.add('gone'), { once: true });
+}
+
+// El splash dura mínimo 1.5s. Se quita cuando pasen los 1.5s
+// Y además haya terminado loadSession (lo que llegue último).
+let sessionReady = false;
+let timerReady = false;
+function checkSplashDone() { if (sessionReady && timerReady) hideSplash(); }
+setTimeout(() => { timerReady = true; checkSplashDone(); }, 1500);
+
 async function loadSession() {
-  try {
-    const st = await api('/api/auth/status');
-    if (!st.has_user) {
-      showLogin('Primera vez: crea el usuario admin con /api/auth/setup (ver README).', 'error');
-      return;
-    }
-  } catch {}
   try {
     const me = await api('/api/auth/me');
     state.csrf = me.csrf_token || '';
@@ -526,7 +577,14 @@ async function loadSession() {
     await loadProducts();
   } catch (err) {
     state.csrf = '';
-    showLogin('', '');
+    if (err.status === 401 && err.data && !err.data.has_user) {
+      showLogin('Primera vez: crea el usuario admin con /api/auth/setup (ver README).', 'error');
+    } else {
+      showLogin('', '');
+    }
+  } finally {
+    sessionReady = true;
+    checkSplashDone();
   }
 }
 

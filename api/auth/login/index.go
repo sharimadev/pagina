@@ -18,8 +18,8 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	if !httpx.CORS(w, r, "POST, OPTIONS") {
 		return
 	}
-	if !httpx.AllowAPI(r) {
-		httpx.Error(w, http.StatusTooManyRequests, "demasiadas solicitudes")
+	if !httpx.AllowLogin(r) {
+		httpx.Error(w, http.StatusTooManyRequests, "demasiados intentos, espera un minuto")
 		return
 	}
 	if r.Method != http.MethodPost {
@@ -39,10 +39,6 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := httpx.Timeout(r)
 	defer cancel()
-	if err := db.EnsureSchema(ctx, conn); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "error interno")
-		return
-	}
 	user, err := db.AuthenticateUser(ctx, conn, in.Username, in.Password)
 	if err != nil {
 		httpx.Error(w, http.StatusUnauthorized, "usuario o clave incorrectos")

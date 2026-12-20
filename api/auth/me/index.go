@@ -1,7 +1,9 @@
 package handler
 
 import (
+	"context"
 	"net/http"
+	"time"
 
 	"github.com/sharimadev/inventario/pkg/app"
 	"github.com/sharimadev/inventario/pkg/db"
@@ -26,24 +28,29 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "error interno")
 		return
 	}
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+
+	// Contar usuarios una sola vez — lo necesitamos para el mensaje de 401.
+	n, _ := db.CountUsers(ctx, conn)
+	hasUser := n > 0
+
 	sid := httpx.ReadSessionCookie(r)
 	if sid == "" {
-		httpx.Error(w, http.StatusUnauthorized, "inicia sesión")
+		httpx.JSON(w, http.StatusUnauthorized, map[string]any{"error": "inicia sesión", "has_user": hasUser})
 		return
 	}
-	ctx, cancel := httpx.Timeout(r)
-	defer cancel()
 	sess, err := db.GetSession(ctx, conn, sid)
 	if err != nil {
 		httpx.ClearSessionCookie(w, r)
-		httpx.Error(w, http.StatusUnauthorized, "inicia sesión")
+		httpx.JSON(w, http.StatusUnauthorized, map[string]any{"error": "inicia sesión", "has_user": hasUser})
 		return
 	}
 	var username, role string
 	err = conn.QueryRowContext(ctx, `SELECT username, role FROM users WHERE id = ?`, sess.UserID).Scan(&username, &role)
 	if err != nil {
-		httpx.Error(w, http.StatusUnauthorized, "inicia sesión")
+		httpx.JSON(w, http.StatusUnauthorized, map[string]any{"error": "inicia sesión", "has_user": hasUser})
 		return
 	}
-	httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "username": username, "role": role, "csrf_token": sess.CSRFToken})
+	httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "username": username, "role": role, "csrf_token": sess.CSRFToken, "has_user": true})
 }

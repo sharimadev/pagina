@@ -46,10 +46,6 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := httpx.Timeout(r)
 	defer cancel()
-	if err := db.EnsureSchema(ctx, conn); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "error interno")
-		return
-	}
 	n, err := db.CountUsers(ctx, conn)
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "error interno")

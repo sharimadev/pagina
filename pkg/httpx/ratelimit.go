@@ -18,8 +18,13 @@ type limiter struct {
 var uploadLimiter = &limiter{hits: map[string][]time.Time{}, limit: 20, window: time.Minute}
 var apiLimiter = &limiter{hits: map[string][]time.Time{}, limit: 120, window: time.Minute}
 
+// loginLimiter es más estricto que el apiLimiter general: 10 intentos
+// por IP por minuto para mitigar fuerza bruta contra el login.
+var loginLimiter = &limiter{hits: map[string][]time.Time{}, limit: 10, window: time.Minute}
+
 func AllowUpload(r *http.Request) bool { return uploadLimiter.allow(clientIP(r)) }
 func AllowAPI(r *http.Request) bool    { return apiLimiter.allow(clientIP(r)) }
+func AllowLogin(r *http.Request) bool  { return loginLimiter.allow(clientIP(r)) }
 
 func (l *limiter) allow(key string) bool {
 	now := time.Now()

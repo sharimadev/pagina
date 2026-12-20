@@ -5,16 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Sharima inventario</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <!-- Splash: visible desde el primer frame, se quita con JS cuando todo está listo -->
+  <div id="splash" aria-hidden="true">
+    <img src="/assets/logo-192.png" alt="" width="120" height="120">
+  </div>
   <header class="topbar" id="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M7 7l1 12h8l1-12"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        <img src="/assets/logo-96.png" alt="" width="36" height="36" style="object-fit:contain;">
       </div>
       <div>
         <p class="eyebrow">Sharima</p>
@@ -29,7 +35,7 @@
   </header>
 
   <main class="layout">
-    <section class="panel" id="loginPanel">
+    <section class="panel" id="loginPanel" hidden>
       <div class="section-head" style="margin-bottom:10px">
         <h2>Entrar</h2>
       </div>
@@ -81,8 +87,13 @@
               <div class="field"><span>CDI (repuesto)</span><input id="cdi" maxlength="64" placeholder="Identidad CDI"></div>
               <div class="field"><span>Categoría</span><input id="category" list="categoryOptions" maxlength="80" placeholder="Categoría"></div>
               <div class="field"><span>Subcategoría</span><input id="subcategory" list="subOptions" maxlength="80" placeholder="Subcategoría"></div>
-              <div class="field"><span>Precio (COP)</span>
+              <div class="field"><span>Precio normal (COP)</span>
                 <div class="stepper"><button class="btn" type="button" data-step="price" data-delta="-1000">-</button><input id="price" type="number" min="0" step="100" value="0"><button class="btn" type="button" data-step="price" data-delta="1000">+</button></div>
+              </div>
+              <div class="field">
+                <span>Precio oferta (COP) <span class="badge-offer-label" id="offerActiveLabel" hidden>· Activa</span></span>
+                <div class="stepper"><button class="btn" type="button" data-step="offer_price" data-delta="-1000">-</button><input id="offer_price" type="number" min="0" step="100" placeholder="Dejar vacío = sin oferta"><button class="btn" type="button" data-step="offer_price" data-delta="1000">+</button></div>
+                <button type="button" id="clearOfferBtn" class="btn btn-ghost btn-xs" hidden>✕ Quitar oferta</button>
               </div>
               <div class="field"><span>Cantidad</span>
                 <div class="stepper"><button class="btn" type="button" data-step="stock" data-delta="-1">-</button><input id="stock" type="number" min="0" step="1" value="0"><button class="btn" type="button" data-step="stock" data-delta="1">+</button></div>
