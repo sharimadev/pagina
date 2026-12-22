@@ -62,3 +62,8 @@ func PruneBackups(ctx context.Context, conn *sql.DB, keep int) error {
 		)`, keep)
 	return err
 }
+
+func DeleteBackup(ctx context.Context, conn *sql.DB, id int64) error {
+	_, err := conn.ExecContext(ctx, `DELETE FROM backups WHERE id = ?`, id)
+	return err
+}
