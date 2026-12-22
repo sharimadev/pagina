@@ -202,15 +202,6 @@ func DeleteProduct(ctx context.Context, conn *sql.DB, id int64) error {
 	return nil
 }
 
-func CountProductImageKey(ctx context.Context, conn *sql.DB, key string, excludeID int64) (int, error) {
-	key = strings.TrimSpace(key)
-	if key == "" { return 0, nil }
-	row := conn.QueryRowContext(ctx, `SELECT COUNT(*) FROM products WHERE image_key = ? AND id != ?`, key, excludeID)
-	var n int
-	if err := row.Scan(&n); err != nil { return 0, err }
-	return n, nil
-}
-
 type scanner interface { Scan(dest ...any) error }
 
 func scanProduct(s scanner) (Product, error) {

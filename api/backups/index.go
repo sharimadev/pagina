@@ -20,7 +20,6 @@ type backupReq struct {
 	Day      *string           `json:"day"`
 	Hour     *int              `json:"hour"`
 	Enabled  *bool             `json:"enabled"`
-	ID       *int64            `json:"id"`
 	Products []db.ProductInput `json:"products"`
 	Payload  json.RawMessage   `json:"payload"`
 }
@@ -112,16 +111,6 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			_ = db.PruneBackups(ctx, conn, keep)
-			writeStatus(w, ctx, conn)
-		case "delete":
-			if body.ID == nil || *body.ID <= 0 {
-				httpx.Error(w, http.StatusBadRequest, "id inválido")
-				return
-			}
-			if err := db.DeleteBackup(ctx, conn, *body.ID); err != nil {
-				httpx.Error(w, http.StatusInternalServerError, "no se pudo eliminar respaldo")
-				return
-			}
 			writeStatus(w, ctx, conn)
 		case "export":
 			products, err := db.ListProducts(ctx, conn)

@@ -1,15 +1,12 @@
 package handler
 
 import (
-	"context"
 	"errors"
 	"net/http"
-	"strings"
 
 	"github.com/sharimadev/inventario/pkg/app"
 	"github.com/sharimadev/inventario/pkg/db"
 	"github.com/sharimadev/inventario/pkg/httpx"
-	"github.com/sharimadev/inventario/pkg/storage"
 )
 
 func Handler(w http.ResponseWriter, r *http.Request) {
@@ -57,15 +54,6 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		}
 		ctx, cancel := httpx.Timeout(r)
 		defer cancel()
-		current, err := db.GetProduct(ctx, conn, id)
-		if errors.Is(err, db.ErrNotFound) {
-			httpx.Error(w, http.StatusNotFound, "producto no encontrado")
-			return
-		}
-		if err != nil {
-			httpx.Error(w, http.StatusInternalServerError, "error interno")
-			return
-		}
 		item, err := db.UpdateProduct(ctx, conn, id, in)
 		if errors.Is(err, db.ErrNotFound) {
 			httpx.Error(w, http.StatusNotFound, "producto no encontrado")
@@ -79,36 +67,18 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 			httpx.Error(w, http.StatusBadRequest, err.Error())
 			return
 		}
-		if strings.TrimSpace(current.ImageKey) != "" && strings.TrimSpace(current.ImageKey) != strings.TrimSpace(item.ImageKey) {
-			if err := deleteProductImage(ctx, conn, current.ImageKey, id); err != nil {
-				httpx.Error(w, http.StatusInternalServerError, "no se pudo eliminar imagen anterior")
-				return
-			}
-		}
 		httpx.JSON(w, http.StatusOK, item)
 
 	case http.MethodDelete:
 		ctx, cancel := httpx.Timeout(r)
 		defer cancel()
-		item, err := db.GetProduct(ctx, conn, id)
+		err := db.DeleteProduct(ctx, conn, id)
 		if errors.Is(err, db.ErrNotFound) {
 			httpx.Error(w, http.StatusNotFound, "producto no encontrado")
 			return
 		}
 		if err != nil {
 			httpx.Error(w, http.StatusInternalServerError, "error interno")
-			return
-		}
-		if err := db.DeleteProduct(ctx, conn, id); err != nil {
-			if errors.Is(err, db.ErrNotFound) {
-				httpx.Error(w, http.StatusNotFound, "producto no encontrado")
-				return
-			}
-			httpx.Error(w, http.StatusInternalServerError, "error interno")
-			return
-		}
-		if err := deleteProductImage(ctx, conn, item.ImageKey, id); err != nil {
-			httpx.Error(w, http.StatusInternalServerError, "no se pudo eliminar imagen")
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
