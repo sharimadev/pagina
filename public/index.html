@@ -1,10 +1,12 @@
 <!doctype html>
 <html lang="es">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Vitrina Sharima: repuestos y productos disponibles.">
+  <meta name="description" content="Almacen Sharima: repuestos y productos disponibles.">
   <meta name="robots" content="index,follow">
+  <meta name="google-site-verification" content="googleb202e971757d9430.html">
   <title>Sharima catálogo</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -12,8 +14,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
-  <script>try{if(sessionStorage.getItem('sharima-splash-seen'))document.documentElement.classList.add('splash-seen');}catch(e){}</script>
+  <script>try {if (sessionStorage.getItem('sharima-splash-seen')) document.documentElement.classList.add('splash-seen');} catch (e) { }</script>
 </head>
+
 <body>
   <div id="splash" aria-hidden="true">
     <img src="/assets/logo-192.png" alt="" width="120" height="120">
@@ -30,18 +33,32 @@
     </div>
     <div class="top-search">
       <div class="search-bar">
-        <svg class="search-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 3.8 3.8"/></svg>
-        <input id="q" type="search" placeholder="Buscar nombre, código o CDI" autocomplete="off" aria-label="Buscar productos">
+        <svg class="search-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+          stroke-width="1.6" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m16.2 16.2 3.8 3.8" />
+        </svg>
+        <input id="q" type="search" placeholder="Buscar nombre, código o CDI" autocomplete="off"
+          aria-label="Buscar productos">
         <button class="search-x" type="button" data-clear-search aria-label="Limpiar búsqueda" hidden>
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"
+            aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
         </button>
       </div>
     </div>
     <div class="top-actions">
-      <button id="mobileSearchBtn" class="btn btn-ghost icon-btn mobile-only" type="button" aria-label="Buscar" aria-expanded="false" aria-controls="mobileSearch">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 3.8 3.8"/></svg>
+      <button id="mobileSearchBtn" class="btn btn-ghost icon-btn mobile-only" type="button" aria-label="Buscar"
+        aria-expanded="false" aria-controls="mobileSearch">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"
+          aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m16.2 16.2 3.8 3.8" />
+        </svg>
       </button>
-      <button id="themeBtn" class="btn btn-ghost icon-btn" type="button" aria-label="Cambiar tema" title="Tema"></button>
+      <button id="themeBtn" class="btn btn-ghost icon-btn" type="button" aria-label="Cambiar tema"
+        title="Tema"></button>
     </div>
   </header>
 
@@ -49,10 +66,18 @@
     <section class="panel hero mobile-search-panel" id="mobileSearchPanel" hidden>
       <div class="mobile-search" id="mobileSearch" hidden>
         <div class="search-bar">
-          <svg class="search-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 3.8 3.8"/></svg>
-          <input id="qMobile" type="search" placeholder="Buscar nombre, código o CDI" autocomplete="off" aria-label="Buscar productos">
+          <svg class="search-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+            stroke-width="1.6" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16.2 16.2 3.8 3.8" />
+          </svg>
+          <input id="qMobile" type="search" placeholder="Buscar nombre, código o CDI" autocomplete="off"
+            aria-label="Buscar productos">
           <button class="search-x" type="button" data-clear-search aria-label="Limpiar búsqueda" hidden>
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"
+              aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
           </button>
         </div>
       </div>
@@ -67,9 +92,14 @@
             <h2>Categorías</h2>
           </div>
           <div class="cat-head-actions">
-            <button id="allCatsBtn" class="btn btn-big active" type="button">Todas <span id="allCount" class="count">0</span></button>
-            <button id="catCloseBtn" class="btn btn-ghost icon-btn only-mobile" type="button" aria-label="Cerrar categorías">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            <button id="allCatsBtn" class="btn btn-big active" type="button">Todas <span id="allCount"
+                class="count">0</span></button>
+            <button id="catCloseBtn" class="btn btn-ghost icon-btn only-mobile" type="button"
+              aria-label="Cerrar categorías">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"
+                aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
             </button>
           </div>
         </div>
@@ -87,22 +117,49 @@
             <h2 id="resultTitle">Todo</h2>
           </div>
           <div class="products-meta">
-            <button id="catToggleBtn" class="btn btn-ghost icon-btn only-mobile" type="button" aria-label="Categorías" aria-expanded="false" aria-controls="categoriesPanel" title="Categorías">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2" fill="currentColor" stroke="none"/></svg>
+            <button id="catToggleBtn" class="btn btn-ghost icon-btn only-mobile" type="button" aria-label="Categorías"
+              aria-expanded="false" aria-controls="categoriesPanel" title="Categorías">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"
+                aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h10" />
+                <circle cx="18" cy="18" r="2" fill="currentColor" stroke="none" />
+              </svg>
             </button>
             <p id="resultCount" class="muted">0 productos</p>
             <div class="layout-switch" aria-label="Vista de productos">
-              <button type="button" class="layout-btn only-mobile" data-cols="1" aria-label="1 por fila" title="1 por fila">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="1"/></svg>
+              <button type="button" class="layout-btn only-mobile" data-cols="1" aria-label="1 por fila"
+                title="1 por fila">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"
+                  aria-hidden="true">
+                  <rect x="5" y="4" width="14" height="16" rx="1" />
+                </svg>
               </button>
-              <button type="button" class="layout-btn only-mobile" data-cols="2" aria-label="2 por fila" title="2 por fila">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="7" height="16" rx="1"/><rect x="13" y="4" width="7" height="16" rx="1"/></svg>
+              <button type="button" class="layout-btn only-mobile" data-cols="2" aria-label="2 por fila"
+                title="2 por fila">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"
+                  aria-hidden="true">
+                  <rect x="4" y="4" width="7" height="16" rx="1" />
+                  <rect x="13" y="4" width="7" height="16" rx="1" />
+                </svg>
               </button>
-              <button type="button" class="layout-btn only-desktop" data-cols="3" aria-label="3 por fila" title="3 por fila">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="4.5" height="16" rx="1"/><rect x="9.75" y="4" width="4.5" height="16" rx="1"/><rect x="16.5" y="4" width="4.5" height="16" rx="1"/></svg>
+              <button type="button" class="layout-btn only-desktop" data-cols="3" aria-label="3 por fila"
+                title="3 por fila">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"
+                  aria-hidden="true">
+                  <rect x="3" y="4" width="4.5" height="16" rx="1" />
+                  <rect x="9.75" y="4" width="4.5" height="16" rx="1" />
+                  <rect x="16.5" y="4" width="4.5" height="16" rx="1" />
+                </svg>
               </button>
-              <button type="button" class="layout-btn only-desktop" data-cols="4" aria-label="4 por fila" title="4 por fila">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="4" width="3.8" height="16" rx=".8"/><rect x="7.6" y="4" width="3.8" height="16" rx=".8"/><rect x="12.7" y="4" width="3.8" height="16" rx=".8"/><rect x="17.8" y="4" width="3.8" height="16" rx=".8"/></svg>
+              <button type="button" class="layout-btn only-desktop" data-cols="4" aria-label="4 por fila"
+                title="4 por fila">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"
+                  aria-hidden="true">
+                  <rect x="2.5" y="4" width="3.8" height="16" rx=".8" />
+                  <rect x="7.6" y="4" width="3.8" height="16" rx=".8" />
+                  <rect x="12.7" y="4" width="3.8" height="16" rx=".8" />
+                  <rect x="17.8" y="4" width="3.8" height="16" rx=".8" />
+                </svg>
               </button>
             </div>
           </div>
@@ -115,4 +172,5 @@
 
   <script src="/app.js"></script>
 </body>
+
 </html>
