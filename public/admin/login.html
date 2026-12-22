@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Sharima inventario - Entrar</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script>try{if(sessionStorage.getItem('sharima-splash-seen'))document.documentElement.classList.add('splash-seen');}catch(e){}</script>
+</head>
+<body class="auth-mode" data-page="login">
+  <div id="splash" aria-hidden="true">
+    <img src="/assets/logo-192.png" alt="" width="120" height="120">
+  </div>
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <img src="/assets/logo-96.png" alt="" width="36" height="36" style="object-fit:contain;">
+      </div>
+      <div>
+        <p class="eyebrow">Sharima</p>
+        <h1>Inventario</h1>
+      </div>
+    </div>
+    <div class="top-actions" id="topActions">
+      <button id="themeBtn" class="btn btn-ghost icon-btn" type="button" aria-label="Cambiar tema" title="Tema"></button>
+      <a class="btn btn-ghost" id="storeLink" href="/">Vitrina</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" id="loginPanel">
+      <div class="section-head" style="margin-bottom:10px">
+        <h2>Entrar</h2>
+      </div>
+      <form id="loginForm" class="form-grid" novalidate>
+        <label class="field"><span>Usuario</span><input id="loginUser" autocomplete="username" required></label>
+        <label class="field"><span>Clave</span><input id="loginPass" type="password" autocomplete="current-password" required></label>
+        <div class="form-actions span-2" style="margin-top:0">
+          <button class="btn btn-primary" type="submit">Entrar</button>
+        </div>
+      </form>
+      <p id="loginStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

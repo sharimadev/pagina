@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Sharima inventario - Categorías</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script>try{if(sessionStorage.getItem('sharima-splash-seen'))document.documentElement.classList.add('splash-seen');}catch(e){}</script>
+</head>
+<body data-page="categorias">
+  <div id="splash" aria-hidden="true"><img src="/assets/logo-192.png" alt="" width="120" height="120"></div>
+  <header class="topbar" id="topbar">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"><img src="/assets/logo-96.png" alt="" width="36" height="36" style="object-fit:contain;"></div><div><p class="eyebrow">Sharima</p><h1>Inventario</h1></div></div>
+    <div class="top-actions" id="topActions">
+      <button id="themeBtn" class="btn btn-ghost icon-btn" type="button" aria-label="Cambiar tema" title="Tema"></button>
+      <a class="btn btn-ghost icon-btn" href="/" aria-label="Vitrina" title="Vitrina">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l1-4h16l1 4"/><path d="M4 9v10h16V9"/><path d="M9 19v-5h6v5"/><path d="M9 9v1a3 3 0 0 0 6 0V9"/></svg>
+      </a>
+      <button id="logoutBtn" class="btn btn-ghost icon-btn" type="button" aria-label="Salir" title="Salir">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M15 4h4v16h-4"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="layout">
+    <div id="appShell" class="layout-admin">
+      <aside class="panel menu-panel">
+        <p class="eyebrow">Menú</p>
+        <div class="menu-list" style="margin-top:10px">
+          <a class="menu-item" href="/admin/inventario.html">Productos</a>
+          <a class="menu-item active" href="/admin/categorias.html">Categorías</a>
+          <a class="menu-item" href="/admin/respaldo.html">Respaldo</a>
+        </div>
+      </aside>
+      <section class="admin-main">
+        <section class="panel">
+          <div class="section-head"><div class="section-title-row"><div><p class="eyebrow">Categorías</p><h2>Resumen</h2></div>
+            <button class="btn btn-ghost icon-btn mobile-only admin-menu-btn" type="button" aria-label="Menú" title="Menú" aria-expanded="false" aria-controls="adminFloatMenu">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+          </div></div>
+          <div id="catSummary" class="touch-grid"></div>
+          <div id="catDetail" class="subwrap" hidden></div>
+        </section>
+      </section>
+
+      <div id="adminFloatMenu" class="admin-float-menu panel" hidden>
+        <div class="section-head menu-float-head"><p class="eyebrow">Menú</p><button id="closeAdminMenuBtn" class="btn btn-ghost icon-btn" type="button" aria-label="Cerrar menú" title="Cerrar menú"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        <div class="menu-list">
+          <a class="menu-item " href="/admin/inventario.html">Productos</a>
+          <a class="menu-item active" href="/admin/categorias.html">Categorías</a>
+          <a class="menu-item " href="/admin/respaldo.html">Respaldo</a>
+        </div>
+      </div>    </div>
+  </main>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

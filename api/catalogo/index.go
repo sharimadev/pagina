@@ -33,5 +33,6 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "no se pudo cargar la vitrina")
 		return
 	}
+	w.Header().Set("Cache-Control", "public, max-age=30, stale-while-revalidate=120")
 	httpx.JSON(w, http.StatusOK, items)
 }

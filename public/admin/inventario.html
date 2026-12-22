@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Sharima inventario</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script>try{if(sessionStorage.getItem('sharima-splash-seen'))document.documentElement.classList.add('splash-seen');}catch(e){}</script>
+</head>
+<body data-page="productos">
+  <div id="splash" aria-hidden="true"><img src="/assets/logo-192.png" alt="" width="120" height="120"></div>
+  <header class="topbar" id="topbar">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"><img src="/assets/logo-96.png" alt="" width="36" height="36" style="object-fit:contain;"></div><div><p class="eyebrow">Sharima</p><h1>Inventario</h1></div></div>
+    <div class="top-actions" id="topActions">
+      <button id="themeBtn" class="btn btn-ghost icon-btn" type="button" aria-label="Cambiar tema" title="Tema"></button>
+      <a class="btn btn-ghost icon-btn" href="/" aria-label="Vitrina" title="Vitrina">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l1-4h16l1 4"/><path d="M4 9v10h16V9"/><path d="M9 19v-5h6v5"/><path d="M9 9v1a3 3 0 0 0 6 0V9"/></svg>
+      </a>
+      <button id="logoutBtn" class="btn btn-ghost icon-btn" type="button" aria-label="Salir" title="Salir">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M15 4h4v16h-4"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="layout">
+    <div id="appShell" class="layout-admin">
+      <aside class="panel menu-panel">
+        <p class="eyebrow">Menú</p>
+        <div class="menu-list" style="margin-top:10px">
+          <a class="menu-item active" href="/admin/inventario.html">Productos</a>
+          <a class="menu-item" href="/admin/categorias.html">Categorías</a>
+          <a class="menu-item" href="/admin/respaldo.html">Respaldo</a>
+        </div>
+      </aside>
+      <section class="admin-main admin-products">
+        <section class="panel">
+          <div class="section-head products-head">
+            <div class="section-title-row"><div><p class="eyebrow">Productos</p><h2>Inventario</h2></div>
+            <button class="btn btn-ghost icon-btn mobile-only admin-menu-btn" type="button" aria-label="Menú" title="Menú" aria-expanded="false" aria-controls="adminFloatMenu">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            </div>
+            <div class="products-head-actions">
+              <div class="search-bar admin-search-bar">
+                <svg class="search-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 3.8 3.8"/></svg>
+                <input id="search" type="search" placeholder="Buscar nombre, código o CDI" autocomplete="off" aria-label="Buscar productos">
+                <button class="search-x" type="button" id="clearSearchBtn" aria-label="Limpiar búsqueda" hidden>
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+              </div>
+              <button id="newBtn" class="btn btn-primary icon-btn" type="button" aria-label="Nuevo producto" title="Nuevo producto">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><span class="muted small">Productos</span><strong id="statCount">0</strong></div>
+            <div class="stat"><span class="muted small">Unidades</span><strong id="statUnits">0</strong></div>
+            <div class="stat"><span class="muted small">Valor stock</span><strong id="statValue">$0</strong></div>
+            <div class="stat"><span class="muted small">Bajo stock</span><strong id="statLow">0</strong></div>
+          </div>
+          <div id="list" class="list products-list"></div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+
+      <div id="adminFloatMenu" class="admin-float-menu panel" hidden>
+        <div class="section-head menu-float-head"><p class="eyebrow">Menú</p><button id="closeAdminMenuBtn" class="btn btn-ghost icon-btn" type="button" aria-label="Cerrar menú" title="Cerrar menú"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        <div class="menu-list">
+          <a class="menu-item active" href="/admin/inventario.html">Productos</a>
+          <a class="menu-item " href="/admin/categorias.html">Categorías</a>
+          <a class="menu-item " href="/admin/respaldo.html">Respaldo</a>
+        </div>
+      </div>  <div id="productModal" class="modal" hidden>
+    <div id="productBackdrop" class="modal-backdrop" aria-hidden="true"></div>
+    <section class="modal-panel panel" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+      <div class="section-head modal-head">
+        <div><p class="eyebrow">Producto</p><h2 id="productModalTitle">Nuevo producto</h2></div>
+        <button id="closeProductModal" class="btn btn-ghost icon-btn" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <form id="form" class="form-grid product-form" novalidate>
+        <input id="id" type="hidden">
+        <div class="field span-2"><span>Nombre</span><input id="name" required maxlength="160" placeholder="Nombre del producto"></div>
+        <div class="field"><span>Código / SKU</span><input id="sku" maxlength="64" placeholder="Auto (categoría-subcategoría)"></div>
+        <div class="field"><span>CDI (repuesto)</span><input id="cdi" maxlength="64" placeholder="Identidad CDI"></div>
+        <div class="field"><span>Categoría</span><input id="category" list="categoryOptions" maxlength="80" placeholder="Categoría"></div>
+        <div class="field"><span>Subcategoría</span><input id="subcategory" list="subOptions" maxlength="80" placeholder="Subcategoría"></div>
+        <div class="field"><span>Precio (COP)</span><div class="stepper"><button class="btn" type="button" data-step="price" data-delta="-1000">-</button><input id="price" type="number" min="0" step="100" value="0"><button class="btn" type="button" data-step="price" data-delta="1000">+</button></div></div>
+        <div class="field"><span>Cantidad</span><div class="stepper"><button class="btn" type="button" data-step="stock" data-delta="-1">-</button><input id="stock" type="number" min="0" step="1" value="0"><button class="btn" type="button" data-step="stock" data-delta="1">+</button></div></div>
+        <div class="field"><span>Unidad</span><select id="unit"><option value="unidad">Unidad</option><option value="par">Par</option><option value="caja">Caja</option><option value="kit">Kit</option><option value="litro">Litro</option><option value="metro">Metro</option></select></div>
+        <div class="field"><span>En vitrina</span><div class="choice-row"><button type="button" class="choice active" data-published="1">Sí</button><button type="button" class="choice" data-published="0">No</button></div><input id="published" type="hidden" value="1"></div>
+        <div class="field span-2"><span>Descripción</span><textarea id="description" maxlength="2000" placeholder="Detalle corto (opcional)"></textarea></div>
+        <div class="field span-2"><span>Foto</span><input id="image" type="file" accept="image/png,image/jpeg,image/webp"></div>
+        <div class="span-2 image-box"><img id="preview" alt="" hidden><span id="previewEmpty" class="muted small">Sin foto</span></div>
+        <input id="image_key" type="hidden"><input id="image_url" type="hidden">
+        <div class="form-actions span-2 modal-actions">
+          <button class="btn btn-primary icon-btn" type="submit" aria-label="Guardar" title="Guardar">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H17l3 3v11.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13Z"/><path d="M8 4h7v5H8z"/><rect x="8" y="14" width="8" height="6" rx="0.5"/></svg>
+          </button>
+          <button id="deleteBtn" class="btn btn-danger icon-btn" type="button" aria-label="Eliminar" title="Eliminar" hidden>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 7h14"/><path d="M9 7V5h6v2"/><path d="M8 7l1 12h6l1-12"/><path d="M10 11v5M14 11v5"/></svg>
+          </button>
+        </div>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <datalist id="categoryOptions"></datalist>
+      <datalist id="subOptions"></datalist>
+    </section>
+  </div>
+    </div>
+  </main>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

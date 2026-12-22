@@ -36,9 +36,17 @@ func DB() (*sql.DB, error) {
 		if dbErr != nil {
 			return
 		}
-		ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		dbErr = db.EnsureSchema(ctx, dbVal)
+		if err := dbVal.PingContext(ctx); err != nil {
+			dbErr = err
+			return
+		}
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+			defer cancel()
+			_ = db.EnsureSchema(ctx, dbVal)
+		}()
 	})
 	return dbVal, dbErr
 }

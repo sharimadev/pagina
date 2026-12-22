@@ -45,12 +45,20 @@ func allowedOrigin(r *http.Request, origin string) string {
 	if origin == "" {
 		return ""
 	}
+	originHost := parseHostname(origin)
 
 	// 1. ALLOWED_ORIGINS CSV tiene prioridad máxima.
 	if raw := strings.TrimSpace(os.Getenv("ALLOWED_ORIGINS")); raw != "" {
 		for _, item := range strings.Split(raw, ",") {
-			item = strings.TrimSpace(item)
+			item = strings.TrimSpace(strings.TrimRight(strings.TrimSpace(item), "/"))
+			if item == "" {
+				continue
+			}
 			if item == "*" || strings.EqualFold(item, origin) {
+				return origin
+			}
+			// Acepta hostname o URL configurada (evita fallos por slash/esquema).
+			if originHost != "" && (strings.EqualFold(item, originHost) || strings.EqualFold(parseHostname(item), originHost)) {
 				return origin
 			}
 		}
@@ -58,9 +66,8 @@ func allowedOrigin(r *http.Request, origin string) string {
 		return ""
 	}
 
-	// Sin ALLOWED_ORIGINS configurada, usamos heurísticas.
 
-	originHost := parseHostname(origin)
+	// Sin ALLOWED_ORIGINS configurada, usamos heurísticas.
 
 	// 2. Same-host: X-Forwarded-Host (Vercel/proxies) o r.Host (directo).
 	if originHost != "" {
