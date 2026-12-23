@@ -30,7 +30,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	items, err := db.ListPublishedProducts(ctx, conn)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "no se pudo cargar la vitrina")
+		httpx.Error(w, http.StatusInternalServerError, "no se pudo cargar el Almacen")
 		return
 	}
 	w.Header().Set("Cache-Control", "public, max-age=30, stale-while-revalidate=120")

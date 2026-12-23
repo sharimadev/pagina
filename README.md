@@ -1,15 +1,15 @@
-# Sharima Inventario + Vitrina
+# Sharima Inventario + Almacen
 
 Un solo proyecto Vercel:
-- `/` = vitrina pública (sin login, solo lectura).
+- `/` = almacen pública (sin login, solo lectura).
 - `/admin/` = inventario privado (login + sesión + CSRF).
 - `/api/*` = backend Go serverless.
 
-La vitrina **no lee JSON**: consume `/api/catalogo` (datos publicados en Turso).
+La almacen **no lee JSON**: consume `/api/catalogo` (datos publicados en Turso).
 
 ## Qué incluye
 - Productos con `sku`, `cdi_identity` (CDI para repuesto), categoría, subcategoría, precio, cantidad, foto, publicado.
-- Vitrina táctil: botones grandes, categorías con conteo, subcategorías por toque, búsqueda por nombre/código/CDI.
+- Almacen táctil: botones grandes, categorías con conteo, subcategorías por toque, búsqueda por nombre/código/CDI.
 - Inventario táctil: menú Productos/Categorías/Respaldo, +/- para precio/cantidad, selectores, foto WebP comprimida en navegador antes de subir.
 - Respaldo manual y automático diario (cron). Retención configurable (default 7, borra el más viejo).
 - Seguridad: SQL parametrizado, validación/sanitización, sesión HttpOnly + CSRF, contraseñas hasheadas (bcrypt), CORS por origen, rate limit básico, headers de seguridad, sin secretos en frontend/Git.
@@ -32,7 +32,7 @@ inventario/
 │   ├── httpx/{respond.go,request.go,cors.go,ratelimit.go,auth.go}
 │   └── storage/{r2_client.go,upload_image.go}
 ├── public/
-│   ├── index.html styles.css app.js        # vitrina pública
+│   ├── index.html styles.css app.js        # almacen pública
 │   └── admin/index.html admin.js            # inventario privado
 ├── schema.sql
 ├── .env.example
@@ -90,7 +90,7 @@ Después entra en `/admin/`.
 
 ## API
 Pública:
-- `GET /api/catalogo` — productos publicados para vitrina.
+- `GET /api/catalogo` — productos publicados para almacen.
 
 Privada (sesión + CSRF):
 - `GET/POST /api/productos`
@@ -116,7 +116,7 @@ Cron:
 Ajusta hora/plan en Vercel. Mantiene solo los últimos `backup_keep` (default 7).
 
 ## Notas
-- La vitrina no muestra inventario privado: solo productos con `published=1`.
+- La almacen no muestra inventario privado: solo productos con `published=1`.
 - CDI es obligatorio cuando la categoría es `Repuestos`.
 - Las imágenes se comprimen a WebP en el navegador antes de `/api/upload` (límite Vercel 4.5MB).
 - El respaldo guarda snapshot JSON de productos en Turso; las imágenes quedan en R2.
