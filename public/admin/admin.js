@@ -445,6 +445,14 @@ async function bootLogin() {
   initSplash();
 }
 
+function showBootError(err) {
+  const msg = (err && err.message) || 'No se pudo cargar el Almacén';
+  if (el.status) { el.status.textContent = msg; el.status.className = 'status error'; }
+  else if (el.backupStatus) { el.backupStatus.textContent = msg; el.backupStatus.className = 'status error'; }
+  else if (el.catSummary) el.catSummary.textContent = msg;
+  if (el.catDetail) el.catDetail.hidden = true;
+}
+
 async function bootAdmin() {
   bindCommon();
   if (page === 'productos') { bindProducts(); fillForm(null); showSkeletons('products'); }
@@ -460,9 +468,9 @@ async function bootAdmin() {
       renderStats(); renderList(); refreshDatalists(); renderCategories();
     }
     if (page === 'respaldo') { renderBackups(data); setBackupStatus('', ''); }
-  } catch {
-    window.location.replace('/admin/login.html');
-    return;
+  } catch (err) {
+    if (err && err.status === 401) { window.location.replace('/admin/login.html'); return; }
+    showBootError(err);
   }
   initSplash();
 }

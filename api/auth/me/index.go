@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"time"
 
@@ -41,15 +42,19 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	sess, err := db.GetSession(ctx, conn, sid)
-	if err != nil {
+	if errors.Is(err, db.ErrUnauthorized) {
 		httpx.ClearSessionCookie(w, r)
 		httpx.JSON(w, http.StatusUnauthorized, map[string]any{"error": "inicia sesión", "has_user": hasUser})
+		return
+	}
+	if err != nil {
+		httpx.JSON(w, http.StatusInternalServerError, map[string]any{"error": "error interno", "has_user": hasUser})
 		return
 	}
 	var username, role string
 	err = conn.QueryRowContext(ctx, `SELECT username, role FROM users WHERE id = ?`, sess.UserID).Scan(&username, &role)
 	if err != nil {
-		httpx.JSON(w, http.StatusUnauthorized, map[string]any{"error": "inicia sesión", "has_user": hasUser})
+		httpx.JSON(w, http.StatusInternalServerError, map[string]any{"error": "error interno", "has_user": hasUser})
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "username": username, "role": role, "csrf_token": sess.CSRFToken, "has_user": true})
