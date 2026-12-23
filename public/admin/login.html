@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="es">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,8 +12,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
-  <script>try{if(sessionStorage.getItem('sharima-splash-seen'))document.documentElement.classList.add('splash-seen');}catch(e){}</script>
+  <script>try {if (sessionStorage.getItem('sharima-splash-seen')) document.documentElement.classList.add('splash-seen');} catch (e) { }</script>
 </head>
+
 <body class="auth-mode" data-page="login">
   <div id="splash" aria-hidden="true">
     <img src="/assets/logo-192.png" alt="" width="120" height="120">
@@ -28,9 +30,16 @@
       </div>
     </div>
     <div class="top-actions" id="topActions">
-      <button id="themeBtn" class="btn btn-ghost icon-btn" type="button" aria-label="Cambiar tema" title="Tema"></button>
-      <a class="btn btn-ghost icon-btn" id="storeLink" href="/" aria-label="Vitrina" title="Vitrina">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l1-4h16l1 4"/><path d="M4 9v10h16V9"/><path d="M9 19v-5h6v5"/><path d="M9 9v1a3 3 0 0 0 6 0V9"/></svg>
+      <button id="themeBtn" class="btn btn-ghost icon-btn" type="button" aria-label="Cambiar tema"
+        title="Tema"></button>
+      <a class="btn btn-ghost icon-btn" id="storeLink" href="/" aria-label="Almacen" title="Almacen">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"
+          aria-hidden="true">
+          <path d="M3 9l1-4h16l1 4" />
+          <path d="M4 9v10h16V9" />
+          <path d="M9 19v-5h6v5" />
+          <path d="M9 9v1a3 3 0 0 0 6 0V9" />
+        </svg>
       </a>
     </div>
   </header>
@@ -42,7 +51,8 @@
       </div>
       <form id="loginForm" class="form-grid" novalidate>
         <label class="field"><span>Usuario</span><input id="loginUser" autocomplete="username" required></label>
-        <label class="field"><span>Clave</span><input id="loginPass" type="password" autocomplete="current-password" required></label>
+        <label class="field"><span>Clave</span><input id="loginPass" type="password" autocomplete="current-password"
+            required></label>
         <div class="form-actions span-2" style="margin-top:0">
           <button class="btn btn-primary" type="submit">Entrar</button>
         </div>
@@ -53,4 +63,5 @@
 
   <script src="/admin/admin.js"></script>
 </body>
+
 </html>
