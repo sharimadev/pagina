@@ -88,3 +88,18 @@ func buildKey(fileName, ext string) string {
 	_, _ = rand.Read(rnd[:])
 	return fmt.Sprintf("productos/%s/%s-%s%s", time.Now().UTC().Format("2006/01"), base, hex.EncodeToString(rnd[:]), ext)
 }
+
+func DeleteImage(ctx context.Context, client *s3.Client, bucket, key string) error {
+	key = strings.TrimSpace(key)
+	if key == "" || !strings.HasPrefix(key, "productos/") {
+		return nil
+	}
+	_, err := client.DeleteObject(ctx, &s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(key),
+	})
+	if err != nil {
+		return fmt.Errorf("eliminar imagen: %w", err)
+	}
+	return nil
+}

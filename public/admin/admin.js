@@ -260,7 +260,17 @@ function renderBackups(data) {
   const items = (data && Array.isArray(data.items)) ? data.items : [];
   if (!items.length) { el.backupList.innerHTML = '<div class="empty">Aún no hay respaldos.</div>'; return; }
   el.backupList.innerHTML = items.map((b) => `
-    <div class="backup-item"><div><strong>${esc(b.name)}</strong><div class="muted small">${esc(new Date(b.created_at).toLocaleString('es-CO'))}</div></div><button class="btn btn-ghost" type="button" data-download-backup="${b.id}">Descargar</button></div>`).join('');
+    <div class="backup-item">
+      <div><strong>${esc(b.name)}</strong><div class="muted small">${esc(new Date(b.created_at).toLocaleString('es-CO'))}</div></div>
+      <div class="row-actions">
+        <button class="btn btn-ghost icon-btn" type="button" data-download-backup="${b.id}" aria-label="Descargar respaldo" title="Descargar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/></svg>
+        </button>
+        <button class="btn btn-danger icon-btn" type="button" data-delete-backup="${b.id}" aria-label="Eliminar respaldo" title="Eliminar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M7 7l1 12h8l1-12"/><path d="M10 11v5M14 11v5"/></svg>
+        </button>
+      </div>
+    </div>`).join('');
 }
 function backupConfig() { return { keep: Math.max(1, Math.min(30, Number(el.keep.value || 7))), day: el.backupDay ? el.backupDay.value : 'daily', hour: el.backupHour ? Math.max(0, Math.min(23, Number(el.backupHour.value || 0))) : 3, enabled: el.backupEnabled ? el.backupEnabled.value === '1' : true }; }
 async function loadBackups() { initBackupControls(); setBackupStatus('Cargando...', ''); showSkeletons('backups'); try { renderBackups(await api('/api/backups')); setBackupStatus('', ''); } catch (e) { setBackupStatus(e.message || 'No se pudo cargar respaldos', 'error'); } }
@@ -292,6 +302,14 @@ async function downloadBackup(id) {
     const blob = await res.blob(); const cd = res.headers.get('content-disposition') || ''; const m = cd.match(/filename="([^"]+)"/);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = m ? m[1] : `backup-${id}.json`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
   } catch (e) { setBackupStatus(e.message || 'No se pudo descargar', 'error'); }
+}
+async function deleteBackup(id) {
+  if (!confirm('¿Eliminar este respaldo?')) return;
+  setBackupStatus('Eliminando respaldo...', '');
+  try {
+    renderBackups(await api('/api/backups', { method: 'POST', body: JSON.stringify({ action: 'delete', id: Number(id) }) }));
+    setBackupStatus('Respaldo eliminado.', 'ok');
+  } catch (e) { setBackupStatus(e.message || 'No se pudo eliminar respaldo', 'error'); }
 }
 
 function applyTheme(mode) {
@@ -398,7 +416,12 @@ function bindBackups() {
   if (el.keepMinus) el.keepMinus.addEventListener('click', () => { el.keep.value = String(Math.max(1, Number(el.keep.value || 7) - 1)); });
   if (el.keepPlus) el.keepPlus.addEventListener('click', () => { el.keep.value = String(Math.min(30, Number(el.keep.value || 7) + 1)); });
   if (el.saveKeepBtn) el.saveKeepBtn.addEventListener('click', saveBackupConfig);
-  if (el.backupList) el.backupList.addEventListener('click', (e) => { const btn = e.target.closest('[data-download-backup]'); if (btn) downloadBackup(btn.dataset.downloadBackup); });
+  if (el.backupList) el.backupList.addEventListener('click', (e) => {
+    const del = e.target.closest('[data-delete-backup]');
+    if (del) { deleteBackup(del.dataset.deleteBackup); return; }
+    const btn = e.target.closest('[data-download-backup]');
+    if (btn) downloadBackup(btn.dataset.downloadBackup);
+  });
 }
 
 async function bootLogin() {
