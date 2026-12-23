@@ -372,10 +372,28 @@ function bindAdminMenu() {
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
 }
 
+function bindStoreExit() {
+  if (page === 'login') return;
+  document.querySelectorAll('a[href="/"][aria-label="Almacen"]').forEach((link) => {
+    link.addEventListener('click', async (e) => {
+      e.preventDefault();
+      try { await api('/api/auth/logout', { method: 'POST', body: '{}' }); } catch {}
+      state.csrf = '';
+      window.location.assign('/');
+    });
+  });
+}
+
 function bindCommon() {
   initTheme();
   bindAdminMenu();
+  bindStoreExit();
   if (el.logoutBtn) el.logoutBtn.addEventListener('click', logout);
+  if (page !== 'login') {
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) api('/api/auth/me').catch(() => {});
+    });
+  }
 }
 
 function openProductModal(title) {
